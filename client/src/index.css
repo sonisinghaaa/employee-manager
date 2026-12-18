@@ -1,7 +1,684 @@
-/* Spec says: focus on auth quality, not visual design. Keep styling minimal. */
+/* ════════════════════════════════════════════════════════════════════
+   Employee Manager styles
+   1. Design tokens (colours, sizes) as CSS variables, defined once and reused everywhere
+   2. Base elements   3. Layout   4. Components   5. Pages
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. Design tokens ─────────────────────────────────────────────── */
+:root {
+  --color-bg: #f5f6fa;
+  --color-surface: #ffffff;
+  --color-border: #e4e7ec;
+  --color-border-strong: #d0d5dd;
+  --color-text: #101828;
+  --color-text-muted: #667085;
+
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-soft: #eef2ff;
+
+  --color-danger: #d92d20;
+  --color-danger-soft: #fef3f2;
+  --color-success: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #b54708;
+  --color-warning-soft: #fffaeb;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --focus-ring: 0 0 0 4px rgba(79, 70, 229, 0.18);
+}
+
+/* ─── 2. Base elements ─────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
   margin: 0;
-  padding: 1.5rem;
-  color: #1a1a1a;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code {
+  background: #f2f4f7;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Keyboard users see a clear outline; mouse clicks don't show one */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ─── Buttons ───
+   Every button looks "secondary" by default. Submit buttons are the main
+   action on a form, so they get the strong "primary" colour automatically. */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+button:hover,
+.button:hover {
+  background: #f9fafb;
+  text-decoration: none;
+}
+
+button[type='submit'],
+.button-primary {
+  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+button[type='submit']:hover,
+.button-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Buttons that look like links (Delete in the table, sortable headers) */
+.link-button,
+.sort-button {
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.link-button:hover,
+.sort-button:hover {
+  background: none;
+  text-decoration: underline;
+}
+
+.link-button.danger {
+  color: var(--color-danger);
+}
+
+/* ─── Form fields ─── */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #344054;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+input[aria-invalid='true']:focus,
+select[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 4px rgba(217, 45, 32, 0.15);
+}
+
+/* The small red message under a field */
+.field .error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-danger);
+}
+
+/* ─── Message boxes ─── */
+.error {
+  color: var(--color-danger);
+}
+
+/* A whole-form error, e.g. "Invalid email or password" */
+p.error[role='alert'],
+.error-box {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid #fecdca;
+  border-radius: var(--radius-sm);
+}
+
+.error-box p {
+  margin: 0 0 0.75rem;
+}
+
+.warning {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  border: 1px solid #fedf89;
+  border-radius: var(--radius-sm);
+}
+
+.success {
+  color: var(--color-success);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.hint {
+  margin: -0.25rem 0 0;
+  font-size: 0.82rem;
+}
+
+/* Hidden on screen, but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ─── 3. Layout: header + page area ────────────────────────────────── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 64px;
+  padding: 0 2rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+  border-radius: 8px;
+}
+
+.app-header nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.app-header nav a {
+  padding: 0.4rem 0.75rem;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.app-header nav a:hover {
+  color: var(--color-text);
+  background: #f2f4f7;
+  text-decoration: none;
+}
+
+.app-header nav a.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: 50%;
+}
+
+.user-name {
+  font-weight: 600;
+}
+
+.role-badge {
+  padding: 0.1rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--color-text-muted);
+  background: #f2f4f7;
+  border-radius: 999px;
+}
+
+.role-badge.admin {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-header p {
+  margin: 0.25rem 0 0;
+}
+
+/* "← Back to employees" above a page title */
+.page-header > div > a {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+}
+
+/* ─── 4. Components ────────────────────────────────────────────────── */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Search bar above the table */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.toolbar input {
+  max-width: 340px;
+}
+
+.toolbar .count {
+  margin-left: auto;
+}
+
+/* The table scrolls sideways on small screens instead of breaking the page */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  background: #f9fafb;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+th .sort-button {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+th[aria-sort='ascending'] .sort-button,
+th[aria-sort='descending'] .sort-button {
+  color: var(--color-primary);
+}
+
+td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #fafbff;
+}
+
+.name-cell {
+  font-weight: 600;
+}
+
+/* The small grey line under the name (the email) */
+.cell-sub {
+  font-size: 0.82rem;
+}
+
+/* Status colours: green = Active, amber = On leave, grey = Inactive */
+.badge.status-active {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.badge.status-on-leave {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+.badge.status-inactive {
+  color: var(--color-text-muted);
+  background: #f2f4f7;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #344054;
+  background: #f2f4f7;
+  border-radius: 999px;
+}
+
+/* Edit / Delete. (Never put display:flex on a <td>: it stops behaving like a
+   table cell and its borders no longer line up with the rest of the row.) */
+td.actions {
+  text-align: right;
+}
+
+td.actions > * + * {
+  margin-left: 1rem;
+}
+
+/* Loading / empty / error messages inside the card */
+.state-message {
+  margin: 0;
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+.card > .error-box {
+  margin: 1.25rem;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+/* Employee form: two columns on wide screens */
+.form-card {
+  max-width: 720px;
+  padding: 1.75rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+/* Loading screen shown after a reload */
+.splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--color-primary-soft);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ─── 5. Pages ─────────────────────────────────────────────────────── */
+
+/* Login and signup: a centred card on a soft gradient */
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.14), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.12), transparent 40%),
+    var(--color-bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 2.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-card .brand {
+  margin-bottom: 1.5rem;
+}
+
+.auth-card h1 {
+  font-size: 1.5rem;
+}
+
+.auth-card .subtitle {
+  margin: 0.35rem 0 1.5rem;
+}
+
+.auth-card button[type='submit'] {
+  width: 100%;
+  padding: 0.7rem;
+  margin-top: 0.25rem;
+}
+
+.auth-footer {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.demo-box {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  background: #f9fafb;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.demo-box strong {
+  color: var(--color-text);
+}
+
+.demo-box p {
+  margin: 0.15rem 0;
+}
+
+/* Forbidden and 404: a centred message */
+.empty-state {
+  max-width: 460px;
+  margin: 4rem auto;
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.empty-state .big-code {
+  margin: 0 0 0.5rem;
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.empty-state h1 {
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  margin: 0 0 1.5rem;
+  color: var(--color-text-muted);
+}
+
+/* ─── Small screens ─── */
+@media (max-width: 720px) {
+  .app-header {
+    gap: 1rem;
+    padding: 0 1rem;
+  }
+
+  /* Phones: just the logo, the avatar and the Log out button */
+  .brand-name,
+  .user-name,
+  .role-badge {
+    display: none;
+  }
+
+  .page {
+    padding: 1.25rem 1rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+  }
 }
